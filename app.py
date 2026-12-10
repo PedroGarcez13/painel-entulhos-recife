@@ -242,6 +242,11 @@ def cabecalho(pergunta: str, nota: str | None = None) -> None:
     st.markdown(f'<div class="banner"><p class="marca">Remoção de entulhos · Central 156 do Recife · 2024–2025</p>'
                 f'<h1>{pergunta}</h1>{nota_html}</div>', unsafe_allow_html=True)
     st.caption(f"Mostrando **{fmt_int(len(DF))}** de {fmt_int(len(BASE))} chamados · " + descricao_filtros())
+    juntadas = len(PUB) - len(DF)
+    if juntadas > 0:
+        st.caption(f"Por que menos chamados que linhas publicadas? Os arquivos têm **{fmt_int(len(PUB))}** linhas neste "
+                   f"recorte; **{fmt_int(juntadas)}** eram o mesmo pedido repetido e foram juntadas. Detalhes na página "
+                   f"**Qualidade dos dados**.")
     if DF.empty:
         st.warning("Nenhum chamado atende a esta combinação de filtros. Amplie o período ou remova algum filtro "
                    "na barra lateral (ou use Limpar filtros).")
