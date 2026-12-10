@@ -14,17 +14,22 @@ import streamlit as st
 import calculos as c
 
 # ---------------------------------------------------------------- aparência
-SUPERFICIE = "#fcfcfb"
-TINTA = "#0b0b0b"
-TINTA_2 = "#52514e"
-TINTA_MUDA = "#898781"
-GRADE = "#e1e0d9"
-EIXO = "#c3c2b7"
-NEUTRO = "#c9c7bf"      # marcas fora de destaque
-FAIXA = "#f0efec"       # sombreado de cobertura limitada
-AZUL = "#2a78d6"        # série única
-CORES_FONTE = {"Arquivo 2024": "#2a78d6", "Arquivo 2025": "#eb6834", "Arquivo 2026": "#1baf7a"}
-CORES_COORD = {"Com coordenadas": "#2a78d6", "Sem coordenadas": "#eb6834"}
+# Paleta do Google Sites do projeto: ardósia no topo, azul-petróleo nos títulos, Lora + Lato.
+SUPERFICIE = "#ffffff"
+TINTA = "#212121"
+TINTA_2 = "#4f5b62"
+TINTA_MUDA = "#7d888e"
+GRADE = "#e3e8eb"
+EIXO = "#c4ccd1"
+NEUTRO = "#c9d1d6"      # marcas fora de destaque
+FAIXA = "#eef2f4"       # sombreado de cobertura limitada
+AZUL = "#226e93"        # série única (azul-petróleo do site)
+AZUL_CLARO = "#49aad4"  # destaque claro do site
+LARANJA = "#e2793a"     # contraste / atenção
+VERDE = "#3a9e8f"
+ARDOSIA = "#37474f"
+CORES_FONTE = {"Arquivo 2024": AZUL, "Arquivo 2025": LARANJA, "Arquivo 2026": VERDE}
+CORES_COORD = {"Com coordenadas": AZUL, "Sem coordenadas": LARANJA}
 CONFIG_PLOTLY = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d"],
                  "toImageButtonOptions": {"format": "png", "scale": 2}}
 
@@ -33,20 +38,46 @@ st.set_page_config(page_title="Entulhos no Recife · Central 156", page_icon="�
 
 st.markdown("""
 <style>
-  .block-container {padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1400px;}
-  [data-testid="stMetricValue"] {font-size: 1.85rem;}
-  [data-testid="stMetricLabel"] p {font-size: 0.86rem; color: #52514e; white-space: normal;}
+  @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Lora:wght@400;500;600&display=swap');
+  html, body, .stApp, .stMarkdown, .stCaption, [data-testid="stSidebar"], [data-testid="stMetric"],
+  button, input, label, p, li, td, th {font-family: 'Lato', system-ui, sans-serif;}
+  h1, h2, h3 {font-family: 'Lora', Georgia, serif !important; font-weight: 500 !important;}
+  h2, h3 {color: #226e93 !important;}
+  /* barra do topo escura, como o menu do site */
+  header[data-testid="stHeader"] {background: #212121;}
+  header[data-testid="stHeader"] a, header[data-testid="stHeader"] span,
+  header[data-testid="stHeader"] p, header[data-testid="stHeader"] button {color: rgba(255,255,255,0.87) !important;}
+  header[data-testid="stHeader"] svg {fill: rgba(255,255,255,0.87) !important; color: rgba(255,255,255,0.87) !important;}
+  header[data-testid="stHeader"] a[aria-current="page"], header[data-testid="stHeader"] a:hover {
+      background: rgba(255,255,255,0.12) !important;}
+  [data-testid="stSidebar"] {border-right: 3px solid #226e93;}
+  .stMainBlockContainer.block-container, .block-container {padding-top: 5rem !important; padding-bottom: 3rem;
+      max-width: 1400px;}
+  /* banner de cada página, no estilo da capa do site */
+  .banner {background: linear-gradient(115deg, #2b3439 0%, #37474f 55%, #3f5560 100%);
+           border-radius: 10px; padding: 1.6rem 2rem 1.4rem 2rem; margin-bottom: 0.9rem;}
+  .banner .marca {color: #9fd3ea; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+                  margin: 0 0 0.35rem 0;}
+  .banner h1 {color: #ffffff !important; font-size: 2rem !important; margin: 0 0 0.5rem 0 !important;
+              padding: 0 !important; line-height: 1.2;}
+  .banner .nota {color: rgba(255,255,255,0.85); margin: 0; max-width: 980px;}
+  .banner .nota b {color: #ffffff;}
+  [data-testid="stMetric"] {background: #f5f8fa; border-left: 4px solid #226e93; border-radius: 6px;
+                            padding: 0.6rem 0.9rem;}
+  [data-testid="stMetricValue"] {font-size: 1.85rem; color: #226e93;}
+  [data-testid="stMetricLabel"] p {font-size: 0.86rem; color: #4f5b62; white-space: normal;}
   [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] div {overflow: visible !important;
       white-space: normal !important; text-overflow: clip !important;}
-  .nota {color: #52514e; font-size: 0.9rem; line-height: 1.45;}
-  .leitura {border-left: 3px solid #2a78d6; padding: 0.35rem 0 0.35rem 0.85rem; margin: 0.4rem 0 0.6rem 0;}
-  .limite {color: #52514e; font-size: 0.86rem; border-left: 3px solid #c3c2b7;
+  .nota {color: #4f5b62; font-size: 0.9rem; line-height: 1.45;}
+  .leitura {border-left: 3px solid #226e93; background: #f2f7fa; border-radius: 0 6px 6px 0;
+            padding: 0.45rem 0.8rem 0.45rem 0.85rem; margin: 0.4rem 0 0.6rem 0;}
+  .limite {color: #4f5b62; font-size: 0.86rem; border-left: 3px solid #c4ccd1;
            padding: 0.2rem 0 0.2rem 0.85rem; margin-bottom: 0.4rem;}
   .pergunta {font-size: 1.02rem; margin-bottom: 0.2rem;}
   h1 {font-size: 1.75rem !important; margin-bottom: 0.2rem !important;}
-  .marca {color: #52514e; font-size: 0.82rem; letter-spacing: 0.02em; text-transform: uppercase;
+  .marca {color: #4f5b62; font-size: 0.82rem; letter-spacing: 0.02em; text-transform: uppercase;
           margin-bottom: 0.1rem;}
-  .achado-num {font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin: 0.1rem 0 0.3rem 0;}
+  .achado-num {font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin: 0.1rem 0 0.3rem 0; color: #226e93;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -66,7 +97,7 @@ def fmt_data(d) -> str:
 def estilo(fig: go.Figure, altura: int, legenda: bool = False) -> go.Figure:
     fig.update_layout(
         height=altura, separators=",.", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="system-ui, -apple-system, 'Segoe UI', sans-serif", size=13, color=TINTA),
+        font=dict(family="Lato, system-ui, -apple-system, 'Segoe UI', sans-serif", size=13, color=TINTA),
         margin=dict(l=8, r=40, t=48 if legenda else 16, b=8), showlegend=legenda,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", font=dict(color=TINTA_2)),
         hoverlabel=dict(bgcolor="white", bordercolor=EIXO, font=dict(color=TINTA, size=13)),
@@ -103,7 +134,7 @@ def baixar_csv(df: pd.DataFrame, nome: str, rotulo: str, chave: str) -> None:
                        file_name=nome, mime="text/csv", icon=":material/download:", key=chave)
 
 
-CORES_ANO = {2024: "#2a78d6", 2025: "#eb6834"}
+CORES_ANO = {2024: AZUL, 2025: LARANJA}
 
 
 # ---------------------------------------------------------------- dados
@@ -203,11 +234,9 @@ def indicadores() -> None:
 
 def cabecalho(pergunta: str, nota: str | None = None) -> None:
     """Modelo comum: pergunta como título, nota, recorte ativo e indicadores."""
-    st.markdown('<p class="marca">Remoção de entulhos · Central 156 do Recife · 2024–2025</p>',
-                unsafe_allow_html=True)
-    st.title(pergunta)
-    if nota:
-        st.markdown(f'<p class="nota">{nota}</p>', unsafe_allow_html=True)
+    nota_html = f'<p class="nota">{nota}</p>' if nota else ""
+    st.markdown(f'<div class="banner"><p class="marca">Remoção de entulhos · Central 156 do Recife · 2024–2025</p>'
+                f'<h1>{pergunta}</h1>{nota_html}</div>', unsafe_allow_html=True)
     st.caption(f"Mostrando **{fmt_int(len(DF))}** de {fmt_int(len(BASE))} chamados · " + descricao_filtros())
     if DF.empty:
         st.warning("Nenhum chamado atende a esta combinação de filtros. Amplie o período ou remova algum filtro "
@@ -288,7 +317,7 @@ def pagina_visao_geral() -> None:
 
 # ================================================================ Mapa
 MAPA = c.carregar_mapa()
-ESCALA_AZUL = [[0, "#e6eef8"], [0.35, "#9cc0ea"], [0.7, "#3d7fd0"], [1, "#0b3d82"]]
+ESCALA_AZUL = [[0, "#e8f2f7"], [0.35, "#9fcbe0"], [0.7, "#3c88ad"], [1, "#163f55"]]
 CENTRO_RECIFE = dict(lat=-8.045, lon=-34.925)
 
 
@@ -323,7 +352,7 @@ def pagina_mapa() -> None:
     # Camada de fundo: todos os bairros em cinza claro (os de fora do filtro ficam só nela).
     fig.add_trace(go.Choroplethmap(
         geojson=MAPA, featureidkey="properties.bairro", locations=tab["bairro"], z=[0] * len(tab),
-        colorscale=[[0, "#ecebe7"], [1, "#ecebe7"]], showscale=False, marker_opacity=0.55,
+        colorscale=[[0, "#eceff1"], [1, "#eceff1"]], showscale=False, marker_opacity=0.55,
         marker_line_width=0.6, marker_line_color="white", hoverinfo="skip"))
     if not tab_sel.empty and tab_sel["valor"].max() > 0:
         if nivel == "RPA":
@@ -353,7 +382,7 @@ def pagina_mapa() -> None:
         tamanho = 5 + 18 * (pontos["dias_distintos"] / pontos["dias_distintos"].max()) ** 0.5
         fig.add_trace(go.Scattermap(
             lat=pontos["latitude"], lon=pontos["longitude"], mode="markers", name="Endereço recorrente",
-            marker=dict(size=tamanho, color="#eb6834", opacity=0.85),
+            marker=dict(size=tamanho, color=LARANJA, opacity=0.85),
             customdata=list(zip([c.rotulo_endereco(r) for _, r in pontos.iterrows()], pontos["dias_distintos"])),
             hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]} dias com chamado<extra></extra>"))
     fig.update_layout(
@@ -728,7 +757,7 @@ def pagina_qualidade() -> None:
             text=[fmt_int(abs(v)) if i in (0, 3) else "−" + fmt_int(abs(v)) for i, v in enumerate(valores)],
             textposition="outside", cliponaxis=False,
             connector=dict(line=dict(color=EIXO, width=1)),
-            increasing=dict(marker=dict(color=NEUTRO)), decreasing=dict(marker=dict(color="#eb6834")),
+            increasing=dict(marker=dict(color=NEUTRO)), decreasing=dict(marker=dict(color=LARANJA)),
             totals=dict(marker=dict(color=AZUL)),
             hovertemplate="%{x}: %{text}<extra></extra>"))
         fig.update_yaxes(title_text="Linhas", rangemode="tozero", range=[0, rep["publicadas"] * 1.12])
@@ -783,7 +812,7 @@ def pagina_qualidade() -> None:
     com_coord = conf.loc[conf["situacao"] != "Sem coordenadas"]
     col_a, col_b = st.columns([1.2, 1], gap="large")
     with col_a:
-        cores_conf = {"No bairro informado": AZUL, "Em outro bairro": "#eb6834", "Fora do Recife": "#b3261e"}
+        cores_conf = {"No bairro informado": AZUL, "Em outro bairro": LARANJA, "Fora do Recife": "#b3261e"}
         fig = go.Figure(go.Bar(
             y=com_coord["situacao"], x=com_coord["chamados"], orientation="h",
             marker_color=[cores_conf[s] for s in com_coord["situacao"]],
