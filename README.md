@@ -131,14 +131,24 @@ dos 488 endereços recorrentes com coordenadas, os chamados ficam a até 100 m d
 - Grade fina só no eixo de valores, rótulos diretos nas barras e tooltip em todas as marcas.
 - Cada gráfico tem: a pergunta, a leitura gerada a partir dos dados filtrados e o limite da interpretação.
 - **Mesmo modelo em todas as páginas** e uma Visão geral na entrada: o resumo vem antes do detalhe.
-- **Sem mapa nesta versão:** 53,8% dos registros não têm coordenadas, e as existentes ainda não foram
-  validadas dentro do território do Recife.
+- **Mapa só com o que foi conferido:** as coordenadas foram checadas com o mapa oficial de bairros antes de
+  entrar no painel; chamados sem coordenadas aparecem nas outras páginas, mas não no mapa.
 
 ## Publicação
 
 Streamlit Community Cloud, a partir deste repositório (arquivo principal `app.py`). Cada push na branch
 principal atualiza o painel publicado. No plano gratuito o app "dorme" após dias sem acesso e leva cerca de
 30 segundos para acordar: abra o link antes de apresentar.
+
+## Documentação da SR2
+
+| Entrega | Onde está |
+| --- | --- |
+| 7 · Versão quase final (validação funcional) | [Entrega 7](https://claude.ai/artifact/Amr1QyfJ9HLDcMZp5SYqiR) |
+| 8 · Storytelling e preparação do pitch | [Entrega 8](https://claude.ai/artifact/QHBjfWrdAs4zx3HrnL5TrL) |
+| 9 · Documentação final | [Relatório do projeto](https://claude.ai/artifact/CCGWeAzwshGHsALsw83bv2) |
+
+Prints das páginas do painel e a peça narrativa do pitch ficam em [`docs/prints/`](docs/prints/).
 
 ## Fonte e licença
 
