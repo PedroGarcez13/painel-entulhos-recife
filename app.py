@@ -63,7 +63,11 @@ st.markdown("""
   .banner .nota {color: rgba(255,255,255,0.85); margin: 0; max-width: 980px;}
   .banner .nota b {color: #ffffff;}
   [data-testid="stMetric"] {background: #f5f8fa; border-left: 4px solid #226e93; border-radius: 6px;
-                            padding: 0.6rem 0.9rem;}
+                            padding: 0.6rem 0.9rem; height: 100%; box-sizing: border-box;}
+  /* indicadores lado a lado com a mesma altura e os números na mesma linha */
+  [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {height: 100%;}
+  [data-testid="stElementContainer"]:has(> [data-testid="stMetric"]) {height: 100%;}
+  [data-testid="stMetricLabel"] {min-height: 2.7em; align-items: flex-start;}
   [data-testid="stMetricValue"] {font-size: 1.85rem; color: #226e93;}
   [data-testid="stMetricLabel"] p {font-size: 0.86rem; color: #4f5b62; white-space: normal;}
   [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] div {overflow: visible !important;
