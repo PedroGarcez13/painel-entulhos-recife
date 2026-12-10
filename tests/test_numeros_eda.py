@@ -101,6 +101,15 @@ def test_mapa_e_coordenadas():
     assert geo.localizar_bairro([-34.8711], [-8.0631], mapa)[0] == "RECIFE"
 
 
+def test_historico_de_um_endereco():
+    df = c.carregar_recorte()
+    h = df.loc[df["endereco_ok"] & (df["rua"] == "AV GOVERNADOR AGAMENON MAGALHAES") & (df["numero"] == "1330")
+               & (df["bairro"] == "TORREAO")]
+    m = c.historico_mensal(h, INICIO, FIM)
+    assert len(m) == 24 and m["dias"].sum() == 32
+    assert c.intervalos_entre_chamados(h) == {"dias": 32, "mediana": 14.0, "maior": 129}
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):

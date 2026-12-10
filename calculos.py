@@ -190,6 +190,28 @@ FAIXAS_DIAS = [(3, 3, "3 dias"), (4, 4, "4 dias"), (5, 5, "5 dias"), (6, 10, "6 
                (11, 20, "11 a 20 dias"), (21, 10_000, "21 dias ou mais")]
 
 
+def historico_mensal(hist: pd.DataFrame, mes_inicio: pd.Period, mes_fim: pd.Period) -> pd.DataFrame:
+    """Dias com chamado por mês de um endereço, com todos os meses do período (zeros incluídos)."""
+    h = hist.assign(dia=pd.to_datetime(hist["abertura"]).dt.normalize(), mes=pd.to_datetime(hist["abertura"]).dt.to_period("M"))
+    por_mes = h.groupby("mes").agg(dias=("dia", "nunique"), chamados=("dia", "size"),
+                                   arquivos=("fonte", lambda f: ", ".join(sorted(set(f)))))
+    meses = pd.period_range(mes_inicio, mes_fim, freq="M")
+    out = por_mes.reindex(meses).rename_axis("mes").reset_index()
+    out[["dias", "chamados"]] = out[["dias", "chamados"]].fillna(0).astype(int)
+    out["arquivos"] = out["arquivos"].fillna("")
+    out["rotulo"] = out["mes"].map(rotulo_mes)
+    return out
+
+
+def intervalos_entre_chamados(hist: pd.DataFrame) -> dict:
+    """Mediana e maior intervalo (em dias) entre dias seguidos com chamado no mesmo endereço."""
+    dias = pd.Series(sorted(pd.to_datetime(hist["abertura"]).dt.normalize().unique()))
+    gaps = dias.diff().dt.days.dropna()
+    if gaps.empty:
+        return {"dias": len(dias), "mediana": None, "maior": None}
+    return {"dias": len(dias), "mediana": float(gaps.median()), "maior": int(gaps.max())}
+
+
 def faixas_recorrentes(candidatos: pd.DataFrame, limiar: int = LIMIAR_PADRAO) -> pd.DataFrame:
     """Endereços recorrentes por faixa de dias com chamado (só os que atingem o limiar)."""
     faixas = [(max(a, limiar), b, r) for a, b, r in FAIXAS_DIAS if b >= limiar]

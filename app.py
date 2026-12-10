@@ -558,26 +558,29 @@ def pagina_recorrencia() -> None:
             hist = DF.loc[(DF["rua"] == escolhido["rua"]) & (DF["numero"] == escolhido["numero"])
                           & (DF["bairro"] == escolhido["bairro"]) & DF["endereco_ok"]].sort_values("abertura")
             st.markdown(f"**{c.rotulo_endereco(escolhido)}**" + ("" if linhas_sel else " · selecione outro na tabela"))
+            mensal = c.historico_mensal(hist, ini, fim)
+            inter = c.intervalos_entre_chamados(hist)
+            if inter["mediana"] is not None:
+                st.markdown(f'<p class="pergunta">Em geral, volta a cada <b>{fmt_int(round(inter["mediana"]))} '
+                            f'dias</b> (mediana do intervalo entre chamados)</p>', unsafe_allow_html=True)
             fig = go.Figure()
-            for fonte, cor in CORES_FONTE.items():
-                parte = hist.loc[hist["fonte"] == fonte]
-                if parte.empty:
-                    continue
-                fig.add_scatter(x=parte["abertura"], y=[fonte] * len(parte), mode="markers", name=fonte,
-                                marker=dict(size=10, color=cor, line=dict(color="white", width=2), opacity=0.9),
-                                customdata=list(zip(parte["abertura"].map(fmt_data), parte["situacao"])),
-                                hovertemplate="%{customdata[0]} · %{customdata[1]}<extra>%{y}</extra>")
-            marcas = [m for m in pd.period_range(ini, fim, freq="M") if m.month in (1, 7)] or [ini]
-            fig.update_xaxes(range=[ini.start_time - pd.Timedelta(days=10), fim.end_time + pd.Timedelta(days=10)],
-                             tickvals=[m.start_time for m in marcas], ticktext=[c.rotulo_mes(m) for m in marcas],
-                             title_text="Data de abertura")
-            fig.update_yaxes(categoryorder="array", categoryarray=list(CORES_FONTE)[::-1])
-            grade_valores(fig, "x", inteiros=False)
-            mostrar(estilo(fig, 250, legenda=False), "hist_end")
+            fig.add_bar(x=mensal["rotulo"], y=mensal["dias"], marker_color=AZUL, name="Dias com chamado",
+                        customdata=list(zip(mensal["chamados"], mensal["arquivos"].replace("", "—"))),
+                        hovertemplate="%{x}: %{y} dia(s) com chamado · %{customdata[0]} chamado(s)"
+                                      "<br>Arquivo: %{customdata[1]}<extra></extra>")
+            marcas = [c.rotulo_mes(m) for m in mensal["mes"] if m.month in (1, 7)] or [mensal["rotulo"].iloc[0]]
+            fig.update_xaxes(type="category", tickvals=marcas, ticktext=marcas, title_text="Mês de abertura")
+            fig.update_yaxes(title_text="Dias com chamado", rangemode="tozero")
+            grade_valores(fig, "y")
+            fig.update_layout(bargap=0.15)
+            mostrar(estilo(fig, 260, legenda=False), "hist_end")
+            meses_com = int((mensal["dias"] > 0).sum())
+            maior = (f' · maior intervalo sem chamado: <b>{fmt_int(inter["maior"])} dias</b>'
+                     if inter["maior"] is not None else "")
             st.markdown(
-                f'<p class="nota">{fmt_int(hist["abertura"].nunique())} dias com chamado · situação mais recente '
-                f'informada: {hist.iloc[-1]["situacao"]}. Cada ponto é um dia com chamado; a cor mostra o '
-                f'arquivo em que ele foi publicado.</p>', unsafe_allow_html=True)
+                f'<p class="nota">{fmt_int(inter["dias"])} dias com chamado em {meses_com} de {len(mensal)} meses'
+                f'{maior} · situação mais recente informada: {hist.iloc[-1]["situacao"]}. Cada barra conta os dias '
+                f'com chamado no mês; passe o mouse para ver o arquivo de origem.</p>', unsafe_allow_html=True)
 
     saida = END.assign(**{"Recorrente?": END["candidato"].map({True: "Sim", False: "Não"}),
                           "Critério": f"Pelo menos {LIMIAR} dias com chamado no recorte filtrado"})
