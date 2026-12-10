@@ -145,10 +145,11 @@ principal atualiza o painel publicado. No plano gratuito o app "dorme" após dia
 
 | Entrega | Onde está |
 | --- | --- |
-| 7 · Versão quase final (validação funcional) | [Entrega 7](https://claude.ai/artifact/Amr1QyfJ9HLDcMZp5SYqiR) |
-| 8 · Storytelling e preparação do pitch | [Entrega 8](https://claude.ai/artifact/QHBjfWrdAs4zx3HrnL5TrL) |
-| 9 · Documentação final | [Relatório do projeto](https://claude.ai/artifact/CCGWeAzwshGHsALsw83bv2) |
+| 7 · Versão quase final (validação funcional) | [Entrega 7 (Google Docs)](https://docs.google.com/document/d/1DUg84AwlJK9990g695oXKQOwpZe58BMOnyv2mctTU_8/edit?usp=sharing) |
+| 8 · Storytelling e preparação do pitch | [Entrega 8 (Google Docs)](https://docs.google.com/document/d/1bFVdna_8awpoXOTVCGxZCebY5dcOtrq-m54Xaogigo8/edit?usp=sharing) |
+| 9 · Documentação final | [Relatório do projeto (Google Docs)](https://docs.google.com/document/d/1BMVgHm2WSD0nPT5lnK_xAFOt-IJV7a4ngC85KJBwnB4/edit?usp=sharing) |
 
+As três entregas também estão juntas na pasta [Projeto 5 · SR2 · Entregas 7, 8 e 9](https://drive.google.com/drive/folders/1eta2DL92R329fj62or0l3hX-3MjFCjkH?usp=sharing) do Google Drive.
 Prints das páginas do painel e a peça narrativa do pitch ficam em [`docs/prints/`](docs/prints/).
 
 ## Fonte e licença
