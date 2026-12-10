@@ -83,6 +83,7 @@ endereço e dia → **19.643 chamados únicos**, que são a base de todo o paine
 | `preparar_dados.py` | Gera a base do painel a partir da planilha tratada. |
 | `tests/test_numeros_eda.py` | Confere os números sem filtros: EDA da Sprint 3 e base sem repetições. |
 | `.streamlit/config.toml` | Tema claro e cores do painel. |
+| `notebooks/eda_outliers.ipynb` | Complemento da EDA: outliers univariados e bivariados, com gráficos e decisões. |
 
 Rodar os testes: `python tests/test_numeros_eda.py`
 
